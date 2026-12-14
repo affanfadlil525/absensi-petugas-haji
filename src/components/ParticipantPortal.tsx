@@ -36,7 +36,6 @@ interface ParticipantPortalProps {
   allLinks: readonly BimtekLink[];
   onSelectLinkCode: (code: string) => void;
   timezone: IndonesianTimezone;
-  onChangeTimezone: (tz: IndonesianTimezone) => void;
   nowUtc: Date;
   isSimulationMode: boolean;
   user: User | null;
@@ -58,7 +57,6 @@ export const ParticipantPortal: React.FC<ParticipantPortalProps> = ({
   allLinks,
   onSelectLinkCode,
   timezone,
-  onChangeTimezone,
   nowUtc,
   isSimulationMode,
   user,
@@ -200,21 +198,10 @@ export const ParticipantPortal: React.FC<ParticipantPortalProps> = ({
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="portal-tz" className="sr-only">
-                Zona Waktu
-              </label>
-              <select
-                id="portal-tz"
-                value={timezone}
-                onChange={(e) => onChangeTimezone(e.target.value as IndonesianTimezone)}
-                className="px-3 py-2 text-xs font-medium bg-white border border-stone-200 rounded-lg text-stone-700 min-h-[36px]"
-              >
-                {Object.entries(TIMEZONE_META).map(([key, meta]) => (
-                  <option key={key} value={key}>
-                    {meta.label}
-                  </option>
-                ))}
-              </select>
+              <div className="bg-stone-50 border border-stone-200 rounded-lg px-3 py-2 text-xs text-stone-700">
+                <span className="text-stone-500">Zona Waktu: </span>
+                <span className="font-semibold text-haji-800">{TIMEZONE_META[timezone].label}</span>
+              </div>
               {allLinks.length > 1 && (
                 <>
                   <label htmlFor="portal-link-select" className="sr-only">
@@ -435,7 +422,7 @@ export const ParticipantPortal: React.FC<ParticipantPortalProps> = ({
                   </p>
                   <p className="text-xs text-stone-600 max-w-md mx-auto leading-relaxed">
                     Absensi hanya dapat diakses pada tanggal 16–25 Desember 2026 di jam sesi
-                    Pagi (05.00–08.00), Siang (13.00–14.00), dan Malam (19.00–20.00).
+                    Pagi (05.00–08.00 WITA), Siang (13.00–14.00 WITA), dan Malam (19.00–20.00 WITA).
                   </p>
                 </div>
               </div>
@@ -599,7 +586,7 @@ export const ParticipantPortal: React.FC<ParticipantPortalProps> = ({
               Kartu Kehadiran 10 Hari (16–25 Desember 2026)
             </h2>
             <p className="text-xs text-stone-500">
-              Setiap hari membutuhkan 3 kali absensi: Pagi (05.00–08.00), Siang (13.00–14.00), dan Malam (19.00–20.00).
+              Setiap hari membutuhkan 3 kali absensi (WITA): Pagi (05.00–08.00), Siang (13.00–14.00), dan Malam (19.00–20.00).
             </p>
           </div>
           {effectiveUserId && (

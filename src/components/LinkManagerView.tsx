@@ -40,7 +40,7 @@ export const LinkManagerView: React.FC<LinkManagerViewProps> = ({
   const [code, setCode] = useState('');
   const [organizer, setOrganizer] = useState('Panitia Pelaksana Bimtek');
   const [location, setLocation] = useState('');
-  const [timezone, setTimezone] = useState<IndonesianTimezone>('Asia/Makassar');
+  const timezone: IndonesianTimezone = 'Asia/Makassar';
   const [formError, setFormError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -187,21 +187,12 @@ export const LinkManagerView: React.FC<LinkManagerViewProps> = ({
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="link-tz" className="block text-xs font-medium text-stone-700">
+                <div className="block text-xs font-medium text-stone-700">
                   Zona Waktu Absensi
-                </label>
-                <select
-                  id="link-tz"
-                  value={timezone}
-                  onChange={(e) => setTimezone(e.target.value as IndonesianTimezone)}
-                  className="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-haji-700"
-                >
-                  {Object.entries(TIMEZONE_META).map(([tzKey, meta]) => (
-                    <option key={tzKey} value={tzKey}>
-                      {meta.label}
-                    </option>
-                  ))}
-                </select>
+                </div>
+                <div className="w-full px-3.5 py-2 text-sm bg-stone-50 border border-stone-200 rounded-lg text-haji-800 font-medium">
+                  {TIMEZONE_META[timezone].label}
+                </div>
               </div>
             </div>
 
@@ -221,9 +212,9 @@ export const LinkManagerView: React.FC<LinkManagerViewProps> = ({
             </div>
 
             <div className="bg-stone-50 border border-stone-200 rounded-lg p-3 text-xs text-stone-600 space-y-1">
-              <div className="font-medium text-stone-800">Ketentuan Jadwal Otomatis:</div>
+              <div className="font-medium text-stone-800">Ketentuan Jadwal Otomatis (WITA):</div>
               <div>Periode: 16 – 25 Desember 2026 (10 hari)</div>
-              <div>Sesi: Pagi (05.00–08.00) · Siang (13.00–14.00) · Malam (19.00–20.00)</div>
+              <div>Sesi: Pagi (05.00–08.00) · Siang (13.00–14.00) · Malam (19.00–20.00) WITA</div>
             </div>
 
             {formError && <p className="text-xs text-rose-700">{formError}</p>}
@@ -256,7 +247,7 @@ export const LinkManagerView: React.FC<LinkManagerViewProps> = ({
                       <span className="font-mono font-semibold text-haji-800">{link.code}</span>
                       <span aria-hidden="true">·</span>
                       <span className="text-stone-500">
-                        {TIMEZONE_META[link.timezone]?.abbr || 'WITA'}
+                        WITA (UTC+8)
                       </span>
                       <span aria-hidden="true">·</span>
                       <span

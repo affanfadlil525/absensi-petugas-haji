@@ -23,22 +23,22 @@ export const ScheduleSimulatorBar: React.FC<ScheduleSimulatorBarProps> = ({
   const presets = [
     {
       id: 'pagi',
-      label: '16 Des · Pagi (06.30)',
+      label: '16 Des · Pagi (06.30 WITA)',
       date: zonedDateTimeToUtc('2026-12-16', 6, 30, 0, timezone),
     },
     {
       id: 'siang',
-      label: '16 Des · Siang (13.30)',
+      label: '16 Des · Siang (13.30 WITA)',
       date: zonedDateTimeToUtc('2026-12-16', 13, 30, 0, timezone),
     },
     {
       id: 'malam',
-      label: '16 Des · Malam (19.30)',
+      label: '16 Des · Malam (19.30 WITA)',
       date: zonedDateTimeToUtc('2026-12-16', 19, 30, 0, timezone),
     },
     {
       id: 'closed',
-      label: '16 Des · Tutup (10.00)',
+      label: '16 Des · Tutup (10.00 WITA)',
       date: zonedDateTimeToUtc('2026-12-16', 10, 0, 0, timezone),
     },
   ];
@@ -60,7 +60,7 @@ export const ScheduleSimulatorBar: React.FC<ScheduleSimulatorBarProps> = ({
           <CalendarClock className="w-4 h-4 text-haji-700 shrink-0" />
           <div className="min-w-0">
             <span className="text-xs sm:text-sm font-semibold text-stone-900">
-              Simulasi Jadwal (Pratinjau Panitia)
+              Simulasi Jadwal (WITA)
             </span>
             {simulatedUtc && (
               <span className="ml-2 text-xs text-amber-800 font-medium">

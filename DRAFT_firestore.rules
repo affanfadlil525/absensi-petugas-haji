@@ -134,12 +134,8 @@ service cloud.firestore {
         data.recordedAtIso.size() <= 40;
     }
 
-    function tzOffsetHours(tz) {
-      return tz == 'Asia/Makassar' ? 8 : (tz == 'Asia/Jayapura' ? 9 : 7);
-    }
-
-    function isWithinServerSchedule(data, linkData) {
-      let localTime = request.time + duration.value(tzOffsetHours(linkData.timezone), 'h');
+    function isWithinServerSchedule(data) {
+      let localTime = request.time + duration.value(8, 'h');
       let dayNum = localTime.day();
       let hr = localTime.hours();
       let mn = localTime.minutes();
@@ -214,10 +210,7 @@ service cloud.firestore {
               incoming().entrySource == 'participant_link' &&
               incoming().userId == request.auth.uid &&
               incoming().userEmail == request.auth.token.email &&
-              isWithinServerSchedule(
-                incoming(),
-                get(/databases/$(database)/documents/bimtekLinks/$(linkId)).data
-              )
+              isWithinServerSchedule(incoming())
             ) ||
             (
               incoming().entrySource == 'admin_manual' &&

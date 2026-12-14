@@ -40,7 +40,8 @@ export const TopBar: React.FC<TopBarProps> = ({
             }}
             className="text-lg font-bold tracking-tight text-stone-900 font-display whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-haji-700 rounded"
           >
-            Absensi Bimtek
+            Absensi Bimtek 
+            Petugas Haji
           </a>
 
           {/* Zone 2: 3 concise single-line nav links */}

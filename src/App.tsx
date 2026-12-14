@@ -47,9 +47,9 @@ const BOOTSTRAP_ADMIN_EMAIL = 'affanfadlil525@gmail.com';
 const DEFAULT_BIMTEK_LINK: BimtekLink = {
   linkId: 'bimtek-petugas-2026',
   code: 'bimtek-petugas-2026',
-  title: 'Absensi Peserta Bimtek Petugas 2026',
-  organizer: 'Panitia Pelaksana Bimtek Petugas',
-  location: 'Pusat Pelatihan & Wilayah Tugas',
+  title: 'Absensi Peserta Bimtek Petugas Haji 2026',
+  organizer: 'Panitia Pelaksana Bimtek Petugas Haji',
+  location: 'Embarkasi Balikpapan',
   startDate: BIMTEK_START_DATE,
   endDate: BIMTEK_END_DATE,
   timezone: 'Asia/Makassar',
@@ -93,7 +93,6 @@ export default function App() {
 
   const [liveNowUtc, setLiveNowUtc] = useState<Date>(() => new Date());
   const [simulatedUtc, setSimulatedUtc] = useState<Date | null>(initial.simUtc);
-  const [timezoneOverride, setTimezoneOverride] = useState<IndonesianTimezone | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
   const [submitFeedback, setSubmitFeedback] = useState<{
@@ -207,7 +206,7 @@ export default function App() {
     );
   }, [links, selectedCode]);
 
-  const effectiveTimezone: IndonesianTimezone = timezoneOverride ?? activeLink.timezone;
+  const effectiveTimezone: IndonesianTimezone = 'Asia/Makassar';
   const effectiveNowUtc = simulatedUtc ?? liveNowUtc;
   const isSimulationMode = simulatedUtc !== null;
 
@@ -483,7 +482,6 @@ export default function App() {
               allLinks={links}
               onSelectLinkCode={handleSelectLinkCode}
               timezone={effectiveTimezone}
-              onChangeTimezone={setTimezoneOverride}
               nowUtc={effectiveNowUtc}
               isSimulationMode={isSimulationMode}
               user={user}
@@ -529,10 +527,11 @@ export default function App() {
 
       <footer className="border-t border-stone-200 bg-white py-4">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
-          <span>Absensi Bimtek Petugas · Periode 16–25 Desember 2026</span>
+          <span>Absensi Bimtek Petugas Haji · Periode 16–25 Desember 2026</span>
           <span className="font-mono">
-            Sesi Harian: Pagi 05.00–08.00 · Siang 13.00–14.00 · Malam 19.00–20.00
+            Sesi Harian (WITA): Pagi 05.00–08.00 · Siang 13.00–14.00 · Malam 19.00–20.00
           </span>
+          <span>Created by Affan Fadlil</span>
         </div>
       </footer>
     </div>
