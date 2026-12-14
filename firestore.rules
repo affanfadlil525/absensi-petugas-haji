@@ -1,0 +1,245 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Helpers
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'affanfadlil525@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidAdminUser(data, adminId) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.uid == adminId &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 120 &&
+        data.createdAt == request.time;
+    }
+
+    function isValidTimezone(tz) {
+      return tz in ['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura'];
+    }
+
+    function isValidBimtekDate(d) {
+      return d is string && d.size() == 10 && d.matches('^2026-12-(1[6-9]|2[0-5])$');
+    }
+
+    function isValidBimtekLink(data, linkId) {
+      return data.keys().hasAll([
+          'linkId', 'title', 'code', 'organizer', 'location',
+          'startDate', 'endDate', 'timezone', 'isActive',
+          'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'linkId', 'title', 'code', 'organizer', 'location',
+          'startDate', 'endDate', 'timezone', 'isActive',
+          'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidId(data.linkId) &&
+        data.linkId == linkId &&
+        data.linkId.size() >= 4 &&
+        data.linkId.size() <= 64 &&
+        data.title is string &&
+        data.title.size() >= 3 &&
+        data.title.size() <= 120 &&
+        isValidId(data.code) &&
+        data.code.size() >= 4 &&
+        data.code.size() <= 32 &&
+        data.organizer is string &&
+        data.organizer.size() >= 2 &&
+        data.organizer.size() <= 100 &&
+        data.location is string &&
+        data.location.size() <= 120 &&
+        isValidBimtekDate(data.startDate) &&
+        isValidBimtekDate(data.endDate) &&
+        data.startDate <= data.endDate &&
+        isValidTimezone(data.timezone) &&
+        data.isActive is bool &&
+        isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSessionId(sessionId) {
+      return sessionId in ['pagi', 'siang', 'malam'];
+    }
+
+    function isValidAttendance(data, linkId, attendanceId) {
+      return data.keys().hasAll([
+          'attendanceId', 'linkId', 'dateKey', 'sessionId',
+          'userId', 'userEmail', 'participantName', 'participantIdNo',
+          'unit', 'notes', 'entrySource', 'recordedAt', 'recordedAtIso'
+        ]) &&
+        data.keys().hasOnly([
+          'attendanceId', 'linkId', 'dateKey', 'sessionId',
+          'userId', 'userEmail', 'participantName', 'participantIdNo',
+          'unit', 'notes', 'entrySource', 'recordedAt', 'recordedAtIso'
+        ]) &&
+        data.attendanceId is string &&
+        data.attendanceId.size() >= 10 &&
+        data.attendanceId.size() <= 160 &&
+        data.attendanceId == attendanceId &&
+        data.linkId == linkId &&
+        isValidBimtekDate(data.dateKey) &&
+        isValidSessionId(data.sessionId) &&
+        isValidId(data.userId) &&
+        data.attendanceId == (data.dateKey + '_' + data.sessionId + '_' + data.userId) &&
+        data.userEmail is string &&
+        data.userEmail.size() >= 3 &&
+        data.userEmail.size() <= 120 &&
+        data.participantName is string &&
+        data.participantName.size() >= 3 &&
+        data.participantName.size() <= 100 &&
+        data.participantIdNo is string &&
+        data.participantIdNo.size() >= 3 &&
+        data.participantIdNo.size() <= 40 &&
+        data.unit is string &&
+        data.unit.size() >= 2 &&
+        data.unit.size() <= 100 &&
+        data.notes is string &&
+        data.notes.size() <= 200 &&
+        data.entrySource in ['participant_link', 'admin_manual'] &&
+        data.recordedAt == request.time &&
+        data.recordedAtIso is string &&
+        data.recordedAtIso.size() <= 40;
+    }
+
+    function tzOffsetHours(tz) {
+      return tz == 'Asia/Makassar' ? 8 : (tz == 'Asia/Jayapura' ? 9 : 7);
+    }
+
+    function isWithinServerSchedule(data, linkData) {
+      let localTime = request.time + duration.value(tzOffsetHours(linkData.timezone), 'h');
+      let dayNum = localTime.day();
+      let hr = localTime.hours();
+      let mn = localTime.minutes();
+      let validDate = localTime.year() == 2026 &&
+        localTime.month() == 12 &&
+        dayNum >= 16 &&
+        dayNum <= 25 &&
+        data.dateKey == ('2026-12-' + string(dayNum));
+      let validPagi = data.sessionId == 'pagi' && (hr >= 5 && (hr < 8 || (hr == 8 && mn == 0)));
+      let validSiang = data.sessionId == 'siang' && (hr >= 13 && (hr < 14 || (hr == 14 && mn == 0)));
+      let validMalam = data.sessionId == 'malam' && (hr >= 19 && (hr < 20 || (hr == 20 && mn == 0)));
+      return validDate && (validPagi || validSiang || validMalam);
+    }
+
+    // 3. Admins Collection
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && ((isVerifiedUser() && request.auth.uid == adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(adminId) && isValidAdminUser(incoming(), adminId);
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(adminId);
+    }
+
+    // 4. Bimtek Links Collection
+    match /bimtekLinks/{linkId} {
+      allow get: if isSignedIn() && isValidId(linkId) && (
+        existing().isActive == true ||
+        isAdmin() ||
+        existing().createdBy == request.auth.uid
+      );
+      allow list: if isAdmin() || (isSignedIn() && existing().createdBy == request.auth.uid);
+
+      allow create: if isAdmin() &&
+        isValidId(linkId) &&
+        isValidBimtekLink(incoming(), linkId) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isAdmin() &&
+        isValidId(linkId) &&
+        isValidBimtekLink(incoming(), linkId) &&
+        incoming().linkId == existing().linkId &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'code', 'organizer', 'location',
+          'startDate', 'endDate', 'timezone', 'isActive', 'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(linkId);
+
+      // 5. Attendances Subcollection (Master Gate + 3x/Day + Time Window)
+      match /attendances/{attendanceId} {
+        allow get: if isSignedIn() &&
+          isValidId(linkId) &&
+          isValidId(attendanceId) &&
+          (existing().userId == request.auth.uid || isAdmin());
+
+        allow list: if isSignedIn() &&
+          (existing().userId == request.auth.uid || isAdmin());
+
+        allow create: if isVerifiedUser() &&
+          isValidId(linkId) &&
+          isValidId(attendanceId) &&
+          isValidAttendance(incoming(), linkId, attendanceId) &&
+          exists(/databases/$(database)/documents/bimtekLinks/$(linkId)) &&
+          get(/databases/$(database)/documents/bimtekLinks/$(linkId)).data.isActive == true &&
+          (
+            (
+              incoming().entrySource == 'participant_link' &&
+              incoming().userId == request.auth.uid &&
+              incoming().userEmail == request.auth.token.email &&
+              isWithinServerSchedule(
+                incoming(),
+                get(/databases/$(database)/documents/bimtekLinks/$(linkId)).data
+              )
+            ) ||
+            (
+              incoming().entrySource == 'admin_manual' &&
+              isAdmin()
+            )
+          );
+
+        allow update: if isAdmin() &&
+          isValidId(linkId) &&
+          isValidId(attendanceId) &&
+          isValidAttendance(incoming(), linkId, attendanceId) &&
+          incoming().attendanceId == existing().attendanceId &&
+          incoming().linkId == existing().linkId &&
+          incoming().dateKey == existing().dateKey &&
+          incoming().sessionId == existing().sessionId &&
+          incoming().userId == existing().userId &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'participantName', 'participantIdNo', 'unit', 'notes', 'recordedAt', 'recordedAtIso'
+          ]);
+
+        allow delete: if isAdmin() && isValidId(linkId) && isValidId(attendanceId);
+      }
+    }
+  }
+}

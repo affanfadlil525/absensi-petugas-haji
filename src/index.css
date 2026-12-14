@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --color-haji-50: #faf6ee;
+  --color-haji-100: #f2e9d6;
+  --color-haji-200: #e3d2b0;
+  --color-haji-300: #cfb37c;
+  --color-haji-400: #c09e57;
+  --color-haji-500: #b59449;
+  --color-haji-600: #8a692c;
+  --color-haji-700: #6b4c23;
+  --color-haji-800: #543a19;
+  --color-haji-900: #3d2911;
+}
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #faf8f5;
+    color: #1c1917;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

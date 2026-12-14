@@ -1,0 +1,8 @@
+{
+  "name": "Absensi Bimtek Petugas",
+  "description": "Aplikasi absensi berbasis link untuk peserta Bimtek Petugas periode 16–25 Desember 2026 dengan tiga sesi harian (Pagi, Siang, Malam).",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
