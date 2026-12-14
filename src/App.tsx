@@ -16,6 +16,7 @@ import {
 import {
   auth,
   db,
+  formatAuthErrorMessage,
   handleFirestoreError,
   OperationType,
   signInWithGoogle,
@@ -259,9 +260,7 @@ export default function App() {
     try {
       await signInWithGoogle();
     } catch (err) {
-      setAuthError(
-        err instanceof Error ? err.message : 'Gagal masuk dengan Google. Silakan coba lagi.',
-      );
+      setAuthError(formatAuthErrorMessage(err));
     } finally {
       setAuthLoading(false);
     }

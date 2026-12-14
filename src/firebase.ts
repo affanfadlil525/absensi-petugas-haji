@@ -21,6 +21,30 @@ export async function signInWithGoogle(): Promise<User> {
   return result.user;
 }
 
+export function formatAuthErrorMessage(err: unknown): string {
+  const code =
+    typeof err === 'object' && err !== null && 'code' in err
+      ? String((err as { code?: unknown }).code || '')
+      : '';
+  const msg = err instanceof Error ? err.message : String(err || '');
+
+  if (code === 'auth/unauthorized-domain' || msg.includes('auth/unauthorized-domain')) {
+    const host = typeof window !== 'undefined' ? window.location.hostname : '';
+    return `Domain "${host}" belum terdaftar di Authorized Domains Firebase Authentication (project ${firebaseConfig.projectId}). Tambahkan domain tersebut di Firebase Console → Authentication → Settings → Authorized domains.`;
+  }
+  if (code === 'auth/popup-blocked' || msg.includes('auth/popup-blocked')) {
+    return 'Jendela pop-up login Google diblokir oleh browser. Mohon izinkan pop-up untuk situs ini lalu coba lagi.';
+  }
+  if (
+    code === 'auth/popup-closed-by-user' ||
+    code === 'auth/cancelled-popup-request' ||
+    msg.includes('auth/popup-closed-by-user')
+  ) {
+    return 'Proses login Google dibatalkan sebelum selesai. Silakan klik Masuk Google kembali.';
+  }
+  return msg || 'Gagal masuk dengan Google. Silakan coba lagi.';
+}
+
 export async function signOutUser(): Promise<void> {
   await firebaseSignOut(auth);
 }
