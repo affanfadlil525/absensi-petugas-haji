@@ -1,6 +1,7 @@
 import React from 'react';
 import { LogIn, LogOut } from 'lucide-react';
 import type { User } from 'firebase/auth';
+import { BrandIcon } from './BrandIcon';
 
 export type AppTab = 'portal' | 'schedule' | 'admin';
 
@@ -30,18 +31,18 @@ export const TopBar: React.FC<TopBarProps> = ({
   return (
     <header className="bg-white border-b border-stone-200 sticky top-0 z-30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="h-16 flex items-center justify-between gap-8">
-          {/* Zone 1: Single text element wordmark */}
+        <div className="h-16 flex items-center justify-between gap-3 md:gap-8">
+          {/* Zone 1: Brand icon + wordmark */}
           <a
             href="?"
             onClick={(e) => {
               e.preventDefault();
               onSelectTab('portal');
             }}
-            className="text-lg font-bold tracking-tight text-stone-900 font-display whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-haji-700 rounded"
+            className="inline-flex items-center gap-2.5 text-sm sm:text-lg font-bold tracking-tight text-stone-900 font-display whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-haji-700 rounded"
           >
-            Absensi Bimtek 
-            Petugas Haji
+            <BrandIcon className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-lg shadow-xs" />
+            <span>Absensi Bimtek Petugas Haji</span>
           </a>
 
           {/* Zone 2: 3 concise single-line nav links */}
